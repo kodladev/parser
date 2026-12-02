@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { astToHtml, htmlToAst } from '../src/index.js';
+import { astToHtml, decodeEntities, htmlToAst } from '../src/index.js';
 
 describe('htmlToAst', () => {
   it('should parse the h1 element', () => {
@@ -862,5 +862,135 @@ describe('astToHtml', () => {
     const copy = structuredClone(ast);
     expect(astToHtml(ast)).toBe(astToHtml(ast));
     expect(ast).toEqual(copy);
+  });
+});
+
+describe('a slash at the end of an unquoted value', () => {
+  it('should keep the slash in the value, not close the tag', () => {
+    const html = '<a href=/foo/>link</a><img src=x/>';
+    const ast = htmlToAst(html);
+    const [a, img] = ast.children;
+    expect([a.attributes[0].value, a.selfClosing, a.children[0].content]).toEqual([
+      '/foo/',
+      undefined,
+      'link',
+    ]);
+    expect([img.attributes[0].value, img.voidElement, img.selfClosing]).toEqual([
+      'x/',
+      true,
+      undefined,
+    ]);
+    expect(astToHtml(ast)).toBe(html);
+  });
+
+  it('should still close a tag whose slash follows a value', () => {
+    for (const html of ['<Foo/>', '<Foo a/>', '<Foo a="1"/>', '<Foo a={b}/>', '<Foo a=b />']) {
+      expect(htmlToAst(html).children[0].selfClosing).toBe(true);
+    }
+  });
+});
+
+describe('tag names in capitals', () => {
+  it('should read void and special tags in capitals', () => {
+    const [p] = htmlToAst('<p>a<BR>b</p>').children;
+    expect(p.children.map(node => node.name ?? node.content)).toEqual(['a', 'BR', 'b']);
+    expect(p.children[1].voidElement).toBe(true);
+    expect(astToHtml(htmlToAst('<p>a<BR>b</p>'))).toBe('<p>a<BR>b</p>');
+
+    const html = '<SCRIPT>if(a<b){}</SCRIPT><STYLE>a>b{}</STYLE>';
+    const ast = htmlToAst(html);
+    expect(ast.children.map(node => node.children[0].content)).toEqual(['if(a<b){}', 'a>b{}']);
+    expect(astToHtml(ast)).toBe(html);
+  });
+
+  it('should close an element with an end tag in any case and keep both as written', () => {
+    const html = '<DIV>a</div>b<p>c</P>';
+    const ast = htmlToAst(html);
+    expect(ast.children.map(node => node.name ?? node.content)).toEqual(['DIV', 'b', 'p']);
+    expect(ast.children[0].endName).toBe('div');
+    expect(ast.children[0].endTag).toBeUndefined();
+    expect(astToHtml(ast)).toBe(html);
+    expect(astToHtml(ast, { normalize: true })).toBe('<DIV>a</DIV>b<p>c</p>');
+  });
+
+  it('should prefer the end tag of the same case', () => {
+    const [outer] = htmlToAst('<Foo><foo>a</Foo>').children;
+    expect([outer.name, outer.endName, outer.children[0].endTag]).toEqual([
+      'Foo',
+      undefined,
+      false,
+    ]);
+  });
+
+  it('should keep components with a tag name in mixed case as written', () => {
+    const html = '<Link href="/">a</Link><Input>b</Input><Title>{x}<b>c</b></Title>';
+    const ast = htmlToAst(html);
+    expect(ast.children.map(node => node.voidElement)).toEqual([false, false, false]);
+    expect(ast.children[2].children).toHaveLength(2);
+    expect(astToHtml(ast)).toBe(html);
+  });
+
+  it('should not decode entities inside a script in capitals', () => {
+    const options = { transform: { entities: decodeEntities } };
+    const html = '<SCRIPT>a &amp;&amp; b</SCRIPT>';
+    expect(htmlToAst(html, options).children[0].children[0].content).toBe('a &amp;&amp; b');
+    expect(astToHtml(htmlToAst(html, options), options)).toBe(html);
+  });
+});
+
+describe('a tag pattern of your own', () => {
+  it('should fill the patterns it does not give', () => {
+    const rgx = { tags: /<script>[^]*?<\/script>|<\/?[a-z][^>]*>/g };
+    const [script] = htmlToAst('<script>x</script>', { position: { index: true }, rgx }).children;
+    expect([script.children[0].content, script.children[0].start, script.children[0].end]).toEqual([
+      'x',
+      8,
+      9,
+    ]);
+  });
+});
+
+describe('braces in place of an attribute', () => {
+  const same = html => {
+    const ast = htmlToAst(html);
+    expect(astToHtml(ast)).toBe(html);
+    expect(astToHtml(htmlToAst(html, { attribute: { affix: true } }))).toBe(html);
+    return ast.children[0].attributes.map(({ name, value, brace }) => [name, value, brace]);
+  };
+
+  it('should read the whole run of braces as one attribute', () => {
+    expect(same("<Foo {...{a: 'x y'}}/>")).toEqual([["...{a: 'x y'}", "{...{a: 'x y'}}", true]]);
+    expect(same('<div {@attach tip(a, b)} class="c">x</div>')).toEqual([
+      ['@attach tip(a, b)', '{@attach tip(a, b)}', true],
+      ['class', 'c', undefined],
+    ]);
+  });
+
+  it('should read strings and template literals inside them', () => {
+    expect(same('<div {@attach tip(`a ${b} }`, "c }", \'d >\')}>x</div>')).toEqual([
+      [
+        '@attach tip(`a ${b} }`, "c }", \'d >\')',
+        '{@attach tip(`a ${b} }`, "c }", \'d >\')}',
+        true,
+      ],
+    ]);
+    expect(same('<Foo {...{ a: { b: [1, 2] } }} {c}>x</Foo>')).toEqual([
+      ['...{ a: { b: [1, 2] } }', '{...{ a: { b: [1, 2] } }}', true],
+      ['c', '{c}', true],
+    ]);
+  });
+});
+
+describe('A self-closing tag after an unquoted value', () => {
+  it('should keep the space before its slash, so the value does not take it', () => {
+    const source = '<a href=/x/ />t<b>u</b>';
+    const ast = htmlToAst(source);
+    expect(astToHtml(ast)).toBe(source);
+    expect(astToHtml(htmlToAst(astToHtml(ast)))).toBe(source);
+  });
+
+  it('should still write a quoted or valueless last attribute tight', () => {
+    expect(astToHtml(htmlToAst('<Foo a="b"/>'))).toBe('<Foo a="b"/>');
+    expect(astToHtml(htmlToAst('<Foo disabled/>'))).toBe('<Foo disabled/>');
   });
 });

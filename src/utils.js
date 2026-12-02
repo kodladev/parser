@@ -78,12 +78,13 @@ const SRC_BRACES = (() => {
 const SRC_TAG_BODY = `(?:"[^"]*"|'[^']*'|${SRC_BRACES}|[^'"}>])*`;
 
 /**
- * Matches one attribute of a tag: the name once, then one of the ways a value is written:
- * `"double"`, `'single'`, `{braces}`, unquoted, or no value. Whitespace may surround the `=`.
+ * Matches one attribute of a tag: a run of braces in place of one (`{...rest}`,
+ * `{@attach tip(a, b)}`), or a name, then one of the ways a value is written: `"double"`,
+ * `'single'`, `{braces}`, unquoted, or no value. Whitespace may surround the `=`.
  * @type {RegExp}
  */
 export const RGX_HTML_TAG_ATTRIBUTES = new RegExp(
-  `([^\\s"'=<>/]+)(?:\\s*=\\s*(?:"([^"]*)"|'([^']*)'|(${SRC_BRACES})|(?!["'{])([^\\s>]*)))?`,
+  `(${SRC_BRACES})|([^\\s"'=<>/]+)(?:\\s*=\\s*(?:"([^"]*)"|'([^']*)'|(${SRC_BRACES})|(?!["'{])([^\\s>]*)))?`,
   'g'
 );
 
@@ -121,6 +122,21 @@ const HTML_PARAGRAPH_ENDERS =
 
 for (const name of HTML_PARAGRAPH_ENDERS.split(' ')) {
   HTML_IMPLIED_END_TAGS[name] = ['p'];
+}
+
+/**
+ * Adds each name in capitals to a list of tag names: HTML reads `<BR>` as `<br>`. A name in mixed
+ * case is left out, as a template reads `<Link>` or `<Title>` as a component of its own.
+ * @param {string[]} names - Tag names.
+ * @returns {string[]} - The names, then those that differ in capitals.
+ */
+export function withCapitals(names) {
+  const all = [...names];
+  for (const name of names) {
+    const capitals = name.toUpperCase();
+    if (capitals !== name) all.push(capitals);
+  }
+  return all;
 }
 
 /**
@@ -216,16 +232,25 @@ function buildHtmlOptions(opts) {
     attr.affixList = merge(attr.addAffix, attr.affixList);
   }
 
-  // If regular expression for HTML tags is not provided, generate it
+  // If regular expression for HTML tags is not provided, generate it; patterns given only in
+  // part are filled from the generated ones.
   if (isNil(rgx.tags)) {
     options.rgx = generateRgxHtml(tags.special, attr.affixList);
+  } else {
+    const made = generateRgxHtml(tags.special, attr.affixList);
+    options.rgx = { ...rgx };
+    for (const key in made) options.rgx[key] ??= made[key];
   }
 
   // Comments are kept raw like special tags; a new array so the shared default list never grows
   tags.special = [...tags.special, '!--'];
 
   // Every tag asks "is this name void, is it special"; a Set answers without walking a list.
-  options.set = { void: new Set(tags.void), special: new Set(tags.special) };
+  // The names in capitals are in it too, so the question stays one lookup.
+  options.set = {
+    void: new Set(withCapitals(tags.void)),
+    special: new Set(withCapitals(tags.special)),
+  };
 
   // Return merged options
   return options;
@@ -258,8 +283,8 @@ export function generateRgxHtml(tags, affixList) {
  * @returns {Object} - Object containing regular expressions for tags and special elements.
  */
 function buildRgxHtml(tags, affixList) {
-  // OR operator
-  tags = tags.join('|');
+  // OR operator; `<SCRIPT>…</SCRIPT>` is special as well
+  tags = withCapitals(tags).join('|');
 
   // Regular expression pattern to match raw content within HTML special elements.
   const rgxTags = `(?:(?:<!--[\\s\\S]*?-->)|(?:<![a-zA-Z][^>]*>)|(?:<(${tags})(?![\\w-])${SRC_TAG_BODY}>[^]*?</(\\1)>)|(?:<(?:/|)(?!(${tags})(?![\\w-]))[a-zA-Z]${SRC_TAG_BODY}>))`;

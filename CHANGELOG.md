@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- A tag name in capitals is read as the HTML tag: `<BR>` is void, the content of `<SCRIPT>` is text, and `</div>` closes `<DIV>`; the end tag is noted as `endName` and written back as it was
+- An unquoted value that ends in `/` keeps it, and the element stays open: `<a href=/x/>link</a>`
+- Braces in place of an attribute are read as one attribute, however many spaces, strings or template literals they hold: `{@attach tip(a, b)}`, `{...{ a: 'x y' }}`
+- A tag pattern given in `rgx.tags` without the other patterns no longer throws on special tags
+- A self-closing tag whose last attribute is unquoted is written with a space before its slash (`<a href=/x/ />`), so it reads back the same
+
 ## [0.1.0] - 2026-11-26
 
 ### Added

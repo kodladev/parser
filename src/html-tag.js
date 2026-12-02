@@ -33,13 +33,8 @@ export function parseHtmlTag(tag, options) {
   while (nameEnd < tag.length && !NAME_END.has(tag.charCodeAt(nameEnd))) nameEnd++;
 
   const node = ElementNode(tag.slice(1, nameEnd));
-  // `<br/>` and `<Foo/>` close themselves; `<br>` is void by its name alone.
-  if (tag.charCodeAt(tag.length - 2) === SLASH) {
-    node.voidElement = true;
-    node.selfClosing = true;
-  } else {
-    node.voidElement = options.set.void.has(node.name);
-  }
+  // `<br>` is void by its name alone; `<Foo/>` is marked below, once its attributes are read.
+  node.voidElement = options.set.void.has(node.name);
 
   // Determine if the tag is a special element like script, style, template, etc.
   const isSpecial = options.set.special.has(node.name);
@@ -53,6 +48,8 @@ export function parseHtmlTag(tag, options) {
   // One shared pattern, started right after the tag name.
   const rgxAttr = RGX_HTML_TAG_ATTRIBUTES;
   rgxAttr.lastIndex = nameEnd;
+  // Where the last attribute ends: a `/` before it belongs to an unquoted value (`href=/x/`).
+  let attrEnd = nameEnd;
 
   // Loop through all attribute matches in the tag.
   for (;;) {
@@ -61,20 +58,31 @@ export function parseHtmlTag(tag, options) {
     // If no more matches are found, exit the loop.
     if (tree === null) break;
 
+    const select = tree[0];
+    attrEnd = tree.index + select.length;
+
+    // Braces in place of an attribute (`{...rest}`, `{@attach tip(a, b)}`) are one attribute,
+    // named by what is inside them.
+    if (tree[1] !== undefined) {
+      const inside = select.slice(1, -1);
+      attribute(inside, select, node, select, tree.index, options, true, undefined, true);
+      continue;
+    }
+
     // Which group matched tells how the value was written: "double", 'single', {braces},
     // unquoted, or no value at all. Double quotes are the usual way and leave no note.
-    let name = tree[1];
+    let name = tree[2];
     let value;
     let quote;
-    if (tree[2] !== undefined) {
-      value = tree[2];
-    } else if (tree[3] !== undefined) {
+    if (tree[3] !== undefined) {
       value = tree[3];
-      quote = "'";
     } else if (tree[4] !== undefined) {
       value = tree[4];
+      quote = "'";
     } else if (tree[5] !== undefined) {
       value = tree[5];
+    } else if (tree[6] !== undefined) {
+      value = tree[6];
       quote = RAW_EMPTY;
     }
 
@@ -90,13 +98,18 @@ export function parseHtmlTag(tag, options) {
       name = shorthand[1];
     }
 
-    const select = tree[0];
-
     // A value written in braces (`x={a}`) keeps them, and so does the shorthand (`{a}`).
-    const brace = tree[4] !== undefined || !!shorthand || undefined;
+    const brace = tree[5] !== undefined || !!shorthand || undefined;
 
     // If the match contains attribute name and value, parse and add it to the node's attributes.
     attribute(name, value, node, select, tree.index, options, brace, quote);
+  }
+
+  // `<br/>` and `<Foo/>` close themselves, unless the slash is the end of an unquoted value:
+  // `<a href=/x/>` opens an `a`, as in HTML.
+  if (tag.charCodeAt(tag.length - 2) === SLASH && attrEnd <= tag.length - 2) {
+    node.voidElement = true;
+    node.selfClosing = true;
   }
 
   // The same trim as for children: an exact copy drops the room `push` set aside.
@@ -106,12 +119,11 @@ export function parseHtmlTag(tag, options) {
   if (isSpecial) {
     const rgxRaw = new RegExp(options.rgx.special);
     const raw = rgxRaw.exec(tag);
-    let text = raw ? raw.groups.raw : '';
-    if (options.transform.trim) text = text.trim();
-    const content = TextNode(text);
+    const source = raw?.groups?.raw ?? RAW_EMPTY;
+    const content = TextNode(options.transform.trim ? source.trim() : source);
     if (options.need.position) {
       const startIndex = options.index.start + tempTag.length;
-      const rawSize = raw.groups.raw.length;
+      const rawSize = source.length;
 
       content.start = startIndex;
       content.end = startIndex + rawSize;
@@ -133,10 +145,11 @@ export function parseHtmlTag(tag, options) {
  * @param {Object} options - Options object.
  * @param {boolean} [brace] - Whether the value was written in braces.
  * @param {string} [quote] - How the value was quoted, when not with double quotes.
+ * @param {boolean} [bare] - Whether the attribute is braces alone, whose name is code, not affixed.
  */
-function attribute(name, value, node, select, index, options, brace, quote) {
+function attribute(name, value, node, select, index, options, brace, quote, bare) {
   // If affixing is enabled in options, affix the attribute name
-  const af = options.attribute.affix ? attributeAffix(name, options) : undefined;
+  const af = options.attribute.affix && !bare ? attributeAffix(name, options) : undefined;
   const attribute = af
     ? AttributeNode(af.name, value, af.prefix, af.suffix, brace)
     : AttributeNode(name, value, undefined, undefined, brace);

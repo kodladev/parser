@@ -10,6 +10,7 @@ import {
   commentStart,
   parseHtmlOptions,
   specialTags,
+  withCapitals,
 } from './utils.js';
 
 /**
@@ -129,11 +130,18 @@ export function htmlToAst(program, options = {}) {
     }
 
     // A closing tag closes the nearest open element with its name, and the open ones inside
-    // it. One that matches nothing open is ignored.
+    // it. HTML reads names in any case, so `</div>` closes `<DIV>` when no `<div>` is open; the
+    // end tag is then noted as written. One that matches nothing open is ignored.
     if (tag.charAt(1) === '/') {
       const name = tag.slice(2, -1).trim();
       let open = level;
       while (open > -1 && tree[open].name !== name) open--;
+      if (open === -1) {
+        const lower = name.toLowerCase();
+        open = level;
+        while (open > -1 && tree[open].name.toLowerCase() !== lower) open--;
+        if (open > -1) tree[open].endName = name;
+      }
       if (open > -1) {
         while (level > open) close(index);
         close(after, true);
@@ -165,7 +173,7 @@ export function htmlToAst(program, options = {}) {
     if (typeof entities !== 'function') {
       throw new TypeError('tagu: transform.entities takes a function, such as decodeEntities');
     }
-    decodeTree(ast, entities, options.tags.special);
+    decodeTree(ast, entities, options.set.special);
   }
 
   const document = place(DocumentNode(ast.slice()), 0, end);
@@ -180,12 +188,14 @@ export function htmlToAst(program, options = {}) {
  * `title` and `textarea` are special tags too, but entities do work inside them.
  *
  * @param {string} name - The element name.
- * @param {string[]} special - The special tags in use.
+ * @param {Set<string>} special - The special tags in use, in capitals too.
  * @returns {boolean}
  */
 function isRawText(name, special) {
-  return special.includes(name) && !HTML_ESCAPABLE_RAW_TEXT_TAGS.includes(name);
+  return special.has(name) && !ESCAPABLE.has(name);
 }
+
+const ESCAPABLE = new Set(withCapitals(HTML_ESCAPABLE_RAW_TEXT_TAGS));
 
 /**
  * Decodes the entities of every text node and attribute value in place.
@@ -193,7 +203,7 @@ function isRawText(name, special) {
  *
  * @param {Array} nodes - The nodes to go through.
  * @param {Function} decode - The function that decodes one string.
- * @param {string[]} special - The special tags in use.
+ * @param {Set<string>} special - The special tags in use, in capitals too.
  */
 function decodeTree(nodes, decode, special) {
   for (let i = 0; i < nodes.length; i++) {
@@ -236,13 +246,13 @@ export function astToHtml(ast, options = {}) {
   return write(ast, {
     normalize: options.normalize === true,
     // The special tags in use; set only when text gets escaped.
-    special: options.transform?.entities ? specialTags(options) : undefined,
+    special: options.transform?.entities ? new Set(withCapitals(specialTags(options))) : undefined,
     // The tags that need no `/` to be void.
-    void: options.tags?.void ? new Set(options.tags.void) : VOID,
+    void: options.tags?.void ? new Set(withCapitals(options.tags.void)) : VOID,
   });
 }
 
-const VOID = new Set(HTML_VOID_TAGS);
+const VOID = new Set(withCapitals(HTML_VOID_TAGS));
 
 /**
  * Writes one node and everything inside it.
@@ -265,14 +275,24 @@ function write(node, how, raw) {
       if (node.voidElement) {
         // `<br>` may stand as it is; anything else that is void needs the slash (`<Foo/>`).
         const bare = !how.normalize && !node.selfClosing && how.void.has(node.name);
-        return html + (bare ? '>' : '/>');
+        if (bare) return html + '>';
+        // After an unquoted value the slash needs a space, or it would read as part of the value.
+        const last = attributes && attributes[attributes.length - 1];
+        const loose =
+          !how.normalize &&
+          last !== undefined &&
+          last.quote === RAW_EMPTY &&
+          last.value !== RAW_EMPTY;
+        return html + (loose ? ' />' : '/>');
       }
       html += '>';
       const inside = how.special !== undefined && isRawText(node.name, how.special);
       const children = node.children;
       for (let i = 0; i < children.length; i++) html += write(children[i], how, inside);
-      // An end tag that was left out in the source stays left out.
-      return node.endTag === false && !how.normalize ? html : html + '</' + node.name + '>';
+      // An end tag that was left out in the source stays left out, and one written in another
+      // case than the start tag (`<DIV>…</div>`) comes back as written.
+      if (how.normalize) return html + '</' + node.name + '>';
+      return node.endTag === false ? html : html + '</' + (node.endName ?? node.name) + '>';
     }
     case 'Document': {
       let html = RAW_EMPTY;

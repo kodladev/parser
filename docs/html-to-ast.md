@@ -55,6 +55,7 @@ Some fields appear only when the source was written in a less usual way. [`astTo
 | `brace: true`       | `Attribute` | The value was in braces: `x={a}`, `{a}`.            |
 | `selfClosing: true` | `Element`   | The tag ended with `/>`: `<br/>`, `<Foo/>`.         |
 | `endTag: false`     | `Element`   | The end tag is not in the source: `<li>one<li>two`. |
+| `endName`           | `Element`   | The end tag was in another case: `<DIV>…</div>`.    |
 | `keyword`           | `Doctype`   | The keyword as written, when it was not `DOCTYPE`.  |
 
 ## Template syntax
@@ -74,7 +75,30 @@ htmlToAst('<li class={a > b ? "x" : "y"} on:click={() => { pick(item) }} {disabl
 ]
 ```
 
-Strings inside braces are skipped over, so `{a ? "}" : ">"}` is one value. Braces in text (`{#if a > b}`, `{name}`) stay part of the text.
+Braces in place of an attribute are one attribute, named by what is inside them, however many spaces they hold:
+
+```js
+htmlToAst("<div {@attach tip(a, b)} {...{ title: 'x y' }}>");
+```
+
+```json
+[
+  {
+    "type": "Attribute",
+    "name": "@attach tip(a, b)",
+    "value": "{@attach tip(a, b)}",
+    "brace": true
+  },
+  {
+    "type": "Attribute",
+    "name": "...{ title: 'x y' }",
+    "value": "{...{ title: 'x y' }}",
+    "brace": true
+  }
+]
+```
+
+Strings and template literals inside braces are skipped over, so `{a ? "}" : ">"}` is one value. Braces in text (`{#if a > b}`, `{name}`) stay part of the text.
 
 ### Affixes
 
@@ -143,12 +167,14 @@ htmlToAst('<markdown># Title <b></markdown>', { tags: { addSpecial: ['markdown']
 //=> markdown > '# Title <b>'
 ```
 
-Void tags have no content and no end tag: `area`, `base`, `br`, `col`, `embed`, `hr`, `img`, `input`, `link`, `meta`, `source`, `track`, `wbr`. A tag that ends with `/>` is void too, whatever its name. Replace the list with `tags.void`:
+Void tags have no content and no end tag: `area`, `base`, `br`, `col`, `embed`, `hr`, `img`, `input`, `link`, `meta`, `source`, `track`, `wbr`. A tag that ends with `/>` is void too, whatever its name, unless the `/` ends an unquoted value: `<a href=/x/>` opens an `a` whose `href` is `/x/`, as in HTML. Replace the list with `tags.void`:
 
 ```js
 htmlToAst('<icon name="x"><p>t</p>', { tags: { void: ['icon'] } });
 //=> [icon, p > "t"]
 ```
+
+A name in capitals is the same tag: `<BR>` is void and the content of `<SCRIPT>` is text. A name in mixed case is read as written, since a template takes `<Link>` or `<Title>` for a component. An end tag closes an open tag of its name in any case, `</div>` closes `<DIV>`, and the name of both tags is kept as written.
 
 ## Whitespace
 
@@ -244,6 +270,7 @@ source.slice(0, attribute.start) + 'class="b"' + source.slice(attribute.end);
 
 - Braces are followed four levels deep. Deeper nesting, or a lone apostrophe inside braces (`{/* don't */ x}`), ends the tag at the next `>`.
 - A `<template>` inside a `<template>` ends at the first `</template>`.
+- The end tag of a special tag is written in the case of its start: `<SCRIPT>…</SCRIPT>`. Otherwise (`<SCRIPT>…</script>`) both tags and what is between them are kept as text.
 - Misnested tags stay where they are written (`<a>` inside `<a>`), and no `<tbody>` is added to a table that has none. So on broken HTML the tree can differ from a browser's; do not use it to decide what is safe to show.
 - `<![CDATA[…]]>` is kept as text, markers included.
 - The content of `<noscript>` is parsed as markup.
