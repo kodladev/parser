@@ -4,11 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-### Fixed
+## [0.2.0] - 2026-12-02
+
+### Changed
 
 - A tag name in capitals is read as the HTML tag: `<BR>` is void, the content of `<SCRIPT>` is text, and `</div>` closes `<DIV>`; the end tag is noted as `endName` and written back as it was
 - An unquoted value that ends in `/` keeps it, and the element stays open: `<a href=/x/>link</a>`
 - Braces in place of an attribute are read as one attribute, however many spaces, strings or template literals they hold: `{@attach tip(a, b)}`, `{...{ a: 'x y' }}`
+- Needs `uty` 0.4.0
+
+### Fixed
+
 - A tag pattern given in `rgx.tags` without the other patterns no longer throws on special tags
 - A self-closing tag whose last attribute is unquoted is written with a space before its slash (`<a href=/x/ />`), so it reads back the same
 
@@ -22,4 +28,5 @@ All notable changes to this project will be documented in this file.
 - `decodeEntities` and `encodeEntities`, kept out of the parser so the entity table is only bundled when used
 - A `bench` folder that measures speed, memory, size and correctness next to other parsers
 
+[0.2.0]: https://github.com/kodladev/tagu/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/kodladev/tagu/releases/tag/v0.1.0
