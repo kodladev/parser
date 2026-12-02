@@ -18,9 +18,11 @@ const RGX_SHORTHAND = /{(.*?)}/;
  *
  * @param {string} tag - The HTML tag to parse.
  * @param {Object} options - Options object.
+ * @param {number} [start] - Where the tag starts in the source; -1 (or left out) when positions
+ * are not asked for.
  * @returns {Object} - The parsed HTML tag represented as a node.
  */
-export function parseHtmlTag(tag, options) {
+export function parseHtmlTag(tag, options, start = -1) {
   // A comment: everything between `<!--` and `-->`.
   if (tag.startsWith(commentStart)) {
     const endIndex = tag.indexOf(commentEnd);
@@ -60,12 +62,14 @@ export function parseHtmlTag(tag, options) {
 
     const select = tree[0];
     attrEnd = tree.index + select.length;
+    // Where the attribute starts in the source, when positions are asked for.
+    const at = start < 0 ? -1 : start + tree.index;
 
     // Braces in place of an attribute (`{...rest}`, `{@attach tip(a, b)}`) are one attribute,
     // named by what is inside them.
     if (tree[1] !== undefined) {
       const inside = select.slice(1, -1);
-      attribute(inside, select, node, select, tree.index, options, true, undefined, true);
+      attribute(inside, select, node, select, at, options, true, undefined, true);
       continue;
     }
 
@@ -102,7 +106,7 @@ export function parseHtmlTag(tag, options) {
     const brace = tree[5] !== undefined || !!shorthand || undefined;
 
     // If the match contains attribute name and value, parse and add it to the node's attributes.
-    attribute(name, value, node, select, tree.index, options, brace, quote);
+    attribute(name, value, node, select, at, options, brace, quote);
   }
 
   // `<br/>` and `<Foo/>` close themselves, unless the slash is the end of an unquoted value:
@@ -117,16 +121,11 @@ export function parseHtmlTag(tag, options) {
 
   // If it's a special element, extract its raw content and add it as a child node.
   if (isSpecial) {
-    const rgxRaw = new RegExp(options.rgx.special);
-    const raw = rgxRaw.exec(tag);
-    const source = raw?.groups?.raw ?? RAW_EMPTY;
+    const source = new RegExp(options.rgx.special).exec(tag)?.groups?.raw ?? RAW_EMPTY;
     const content = TextNode(options.transform.trim ? source.trim() : source);
-    if (options.need.position) {
-      const startIndex = options.index.start + tempTag.length;
-      const rawSize = source.length;
-
-      content.start = startIndex;
-      content.end = startIndex + rawSize;
+    if (start > -1) {
+      content.start = start + tempTag.length;
+      content.end = content.start + source.length;
     }
     node.children.push(content);
   }
@@ -141,7 +140,7 @@ export function parseHtmlTag(tag, options) {
  * @param {string} value - Attribute value.
  * @param {Object} node - HTML node.
  * @param {string} select - The whole attribute as matched in the tag.
- * @param {number} index - Where the match starts inside the tag.
+ * @param {number} index - Where the match starts in the source; -1 when positions are not asked for.
  * @param {Object} options - Options object.
  * @param {boolean} [brace] - Whether the value was written in braces.
  * @param {string} [quote] - How the value was quoted, when not with double quotes.
@@ -156,11 +155,10 @@ function attribute(name, value, node, select, index, options, brace, quote, bare
   // Only an unusual way of writing leaves a note, so the common case stays small.
   if (quote !== undefined) attribute.quote = quote;
 
-  if (options.need.position) {
+  if (index > -1) {
     // A valueless attribute is matched with the space before it; that space is not part of it.
-    const start = options.index.start + index;
-    attribute.start = select.startsWith(RAW_WHITESPACE) ? start + 1 : start;
-    attribute.end = start + select.length;
+    attribute.start = select.startsWith(RAW_WHITESPACE) ? index + 1 : index;
+    attribute.end = index + select.length;
   }
   node.attributes.push(attribute);
 }

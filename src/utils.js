@@ -242,9 +242,6 @@ function buildHtmlOptions(opts) {
     for (const key in made) options.rgx[key] ??= made[key];
   }
 
-  // Comments are kept raw like special tags; a new array so the shared default list never grows
-  tags.special = [...tags.special, '!--'];
-
   // Every tag asks "is this name void, is it special"; a Set answers without walking a list.
   // The names in capitals are in it too, so the question stays one lookup.
   options.set = {
@@ -286,7 +283,7 @@ function buildRgxHtml(tags, affixList) {
   // OR operator; `<SCRIPT>…</SCRIPT>` is special as well
   tags = withCapitals(tags).join('|');
 
-  // Regular expression pattern to match raw content within HTML special elements.
+  // Matches a comment, a declaration, a special element whole (its content kept raw), or a tag.
   const rgxTags = `(?:(?:<!--[\\s\\S]*?-->)|(?:<![a-zA-Z][^>]*>)|(?:<(${tags})(?![\\w-])${SRC_TAG_BODY}>[^]*?</(\\1)>)|(?:<(?:/|)(?!(${tags})(?![\\w-]))[a-zA-Z]${SRC_TAG_BODY}>))`;
 
   // Regular expression pattern to match raw content within HTML special elements.

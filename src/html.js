@@ -43,7 +43,6 @@ export function htmlToAst(program, options = {}) {
   const needIndex = options.position.index;
   const needLoc = options.position.loc;
   const needPosition = needIndex || needLoc;
-  options.need = { position: needPosition };
 
   /**
    * Returns the list new nodes go into: the open element's children, or the root.
@@ -110,15 +109,16 @@ export function htmlToAst(program, options = {}) {
     const tag = match[0];
     const index = match.index;
     const after = index + tag.length;
+    // Where the tag starts, handed to the tag parser only when positions are asked for.
+    const start = needPosition ? index : -1;
 
     text(index);
     cursor = after;
-    if (needPosition) options.index = { start: index };
 
     // A comment, or a tag whose content is kept raw (script, style, template, textarea, …):
     // the pattern captured its name in the first group.
     if (match[1] !== undefined || tag.startsWith(commentStart)) {
-      parent().push(place(parseHtmlTag(tag, options), index, after));
+      parent().push(place(parseHtmlTag(tag, options, start), index, after));
       continue;
     }
 
@@ -149,7 +149,7 @@ export function htmlToAst(program, options = {}) {
       continue;
     }
 
-    const element = parseHtmlTag(tag, options);
+    const element = parseHtmlTag(tag, options, start);
 
     // Close the open tags this one ends: `<li>one<li>two`, `<p>one<div>two`.
     const implied = options.tags.implied;
