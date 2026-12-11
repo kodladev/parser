@@ -5,7 +5,7 @@ Calls your functions on the nodes of a tree.
 ## Import
 
 ```js
-import { visit } from 'tagu';
+import { visit } from '@kodla/parser';
 ```
 
 ## `visit`

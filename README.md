@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kodladev/tagu/refs/heads/main/.github/assets/logo-dark.svg">
-    <img alt="tagu logo" src="https://raw.githubusercontent.com/kodladev/tagu/refs/heads/main/.github/assets/logo.svg" width="80"/>
+    <img alt="@kodla/parser logo" src="https://raw.githubusercontent.com/kodladev/tagu/refs/heads/main/.github/assets/logo.svg" width="80"/>
   </picture>
 </div>
 
@@ -14,7 +14,7 @@
 <div align="center">
 
 [![test](https://github.com/kodladev/tagu/actions/workflows/test.yaml/badge.svg?branch=main)][TEST]
-&nbsp;[![npm](https://img.shields.io/npm/v/tagu.svg)][PACKAGE]
+&nbsp;[![npm](https://img.shields.io/npm/v/@kodla/parser.svg)][PACKAGE]
 &nbsp;[![shaking](https://img.shields.io/badge/tree%20shakeable-blue?color=gray&logo=gumtree&logoColor=72ef36)][SIZE]
 
 </div>
@@ -22,13 +22,13 @@
 ## Install
 
 ```shell
-npm i tagu
+npm i @kodla/parser
 ```
 
 ## Usage
 
 ```js
-import { astToHtml, htmlToAst, visit } from 'tagu';
+import { astToHtml, htmlToAst, visit } from '@kodla/parser';
 
 const ast = htmlToAst('<button on:click={() => count++} disabled>Save</button>');
 
@@ -88,12 +88,12 @@ All notable changes to this project will be documented in the [changelog][CHANGE
     </picture>
   </a>
   <br/>
-  <sub>tagu is part of Kodla's open source tools.</sub>
+  <sub>@kodla/parser is part of Kodla's open source tools.</sub>
 </div>
 
 [TEST]: https://github.com/kodladev/tagu/actions/workflows/test.yaml
-[PACKAGE]: https://www.npmjs.com/package/tagu
-[SIZE]: https://bundlephobia.com/package/tagu
+[PACKAGE]: https://www.npmjs.com/package/@kodla/parser
+[SIZE]: https://bundlephobia.com/package/@kodla/parser
 [LICENSE]: https://github.com/kodladev/tagu/blob/main/LICENSE
 [CHANGELOG]: https://github.com/kodladev/tagu/blob/main/CHANGELOG.md
 [DOCUMENTATION]: https://github.com/kodladev/tagu/tree/main/docs

@@ -5,7 +5,7 @@ Decodes and escapes HTML entities.
 ## Import
 
 ```js
-import { decodeEntities, encodeEntities } from 'tagu';
+import { decodeEntities, encodeEntities } from '@kodla/parser';
 ```
 
 The parser keeps text as written, so it does not carry an entity table. The table comes with `decodeEntities`, and only into the bundles that import it.

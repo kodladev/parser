@@ -1,5 +1,5 @@
 {
-  "name": "tagu",
+  "name": "@kodla/parser",
   "version": "0.2.0",
   "description": "A small HTML parser that understands template syntax",
   "keywords": [
@@ -53,7 +53,7 @@
     "test": "vitest"
   },
   "dependencies": {
-    "uty": "^0.4.0"
+    "@kodla/utils": "^0.4.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -76,5 +76,8 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

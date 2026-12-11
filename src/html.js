@@ -1,4 +1,4 @@
-import { RAW_EMPTY, RAW_WHITESPACE, RGX_WHITESPACE } from 'uty/define';
+import { RAW_EMPTY, RAW_WHITESPACE, RGX_WHITESPACE } from '@kodla/utils/define';
 import { DoctypeNode, DocumentNode, TextNode } from './ast.js';
 import { escapeAmbiguous } from './entities.js';
 import { parseHtmlTag } from './html-tag.js';

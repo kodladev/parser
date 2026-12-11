@@ -5,7 +5,7 @@ Reads HTML into a tree of plain objects.
 ## Import
 
 ```js
-import { htmlToAst } from 'tagu';
+import { htmlToAst } from '@kodla/parser';
 ```
 
 ## `htmlToAst`
@@ -200,7 +200,7 @@ htmlToAst('<div>\n  <p> text </p>\n</div>', { transform: { whitespace: false, tr
 Text and attribute values are kept as written: `&amp;` stays `&amp;`. To decode them, pass a decoder. See [Entities](./entities.md).
 
 ```js
-import { decodeEntities, htmlToAst } from 'tagu';
+import { decodeEntities, htmlToAst } from '@kodla/parser';
 
 htmlToAst('<p title="a &amp; b">c &lt; d</p>', { transform: { entities: decodeEntities } });
 //=> p[title="a & b"] > "c < d"

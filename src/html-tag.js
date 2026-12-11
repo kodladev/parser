@@ -1,4 +1,4 @@
-import { RAW_EMPTY, RAW_WHITESPACE } from 'uty/define';
+import { RAW_EMPTY, RAW_WHITESPACE } from '@kodla/utils/define';
 import { AttributeNode, CommentNode, ElementNode, TextNode } from './ast.js';
 import { RGX_HTML_FIRST_TAG, RGX_HTML_TAG_ATTRIBUTES, commentEnd, commentStart } from './utils.js';
 

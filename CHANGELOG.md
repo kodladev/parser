@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- The package is now `@kodla/parser` (it was `tagu`): install `@kodla/parser` and import from it; the functions are the same
+- Its helper library is `@kodla/utils` (it was `uty`)
+
 ## [0.2.0] - 2026-12-02
 
 ### Changed

@@ -1,5 +1,5 @@
-import { merge, mergeDeep } from 'uty/collect';
-import { isEmpty, isNil } from 'uty/is';
+import { merge, mergeDeep } from '@kodla/utils/collect';
+import { isEmpty, isNil } from '@kodla/utils/is';
 
 /**
  * Array containing names of HTML void tags.

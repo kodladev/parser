@@ -5,7 +5,7 @@ Writes a tree back as HTML.
 ## Import
 
 ```js
-import { astToHtml } from 'tagu';
+import { astToHtml } from '@kodla/parser';
 ```
 
 ## `astToHtml`
@@ -60,7 +60,7 @@ To change a file and leave every other byte as it was, use the [indexes](./html-
 Pass the options the tree was parsed with. When `transform.entities` decoded the tree, text and attribute values are escaped again, but only where they would be read back as something else: an `&` that starts an entity, a `<` that starts a tag. Template code in text (`{a < b && c}`) is left alone.
 
 ```js
-import { astToHtml, decodeEntities, htmlToAst } from 'tagu';
+import { astToHtml, decodeEntities, htmlToAst } from '@kodla/parser';
 
 const options = { transform: { entities: decodeEntities } };
 const ast = htmlToAst('<p title="a &amp; b">&lt;b&gt; &amp; c</p>', options);
