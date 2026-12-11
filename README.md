@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kodladev/tagu/refs/heads/main/.github/assets/logo-dark.svg">
-    <img alt="@kodla/parser logo" src="https://raw.githubusercontent.com/kodladev/tagu/refs/heads/main/.github/assets/logo.svg" width="80"/>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kodladev/parser/refs/heads/main/.github/assets/logo-dark.svg">
+    <img alt="@kodla/parser logo" src="https://raw.githubusercontent.com/kodladev/parser/refs/heads/main/.github/assets/logo.svg" width="80"/>
   </picture>
 </div>
 
@@ -13,7 +13,7 @@
 
 <div align="center">
 
-[![test](https://github.com/kodladev/tagu/actions/workflows/test.yaml/badge.svg?branch=main)][TEST]
+[![test](https://github.com/kodladev/parser/actions/workflows/test.yaml/badge.svg?branch=main)][TEST]
 &nbsp;[![npm](https://img.shields.io/npm/v/@kodla/parser.svg)][PACKAGE]
 &nbsp;[![shaking](https://img.shields.io/badge/tree%20shakeable-blue?color=gray&logo=gumtree&logoColor=72ef36)][SIZE]
 
@@ -83,18 +83,18 @@ All notable changes to this project will be documented in the [changelog][CHANGE
 <div align="center">
   <a href="https://kodla.net">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kodladev/tagu/refs/heads/main/.github/assets/kodla-dark.svg">
-      <img alt="Kodla" src="https://raw.githubusercontent.com/kodladev/tagu/refs/heads/main/.github/assets/kodla.svg" width="110"/>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kodladev/parser/refs/heads/main/.github/assets/kodla-dark.svg">
+      <img alt="Kodla" src="https://raw.githubusercontent.com/kodladev/parser/refs/heads/main/.github/assets/kodla.svg" width="110"/>
     </picture>
   </a>
   <br/>
   <sub>@kodla/parser is part of Kodla's open source tools.</sub>
 </div>
 
-[TEST]: https://github.com/kodladev/tagu/actions/workflows/test.yaml
+[TEST]: https://github.com/kodladev/parser/actions/workflows/test.yaml
 [PACKAGE]: https://www.npmjs.com/package/@kodla/parser
 [SIZE]: https://bundlephobia.com/package/@kodla/parser
-[LICENSE]: https://github.com/kodladev/tagu/blob/main/LICENSE
-[CHANGELOG]: https://github.com/kodladev/tagu/blob/main/CHANGELOG.md
-[DOCUMENTATION]: https://github.com/kodladev/tagu/tree/main/docs
-[BENCHMARK]: https://github.com/kodladev/tagu/tree/main/bench
+[LICENSE]: https://github.com/kodladev/parser/blob/main/LICENSE
+[CHANGELOG]: https://github.com/kodladev/parser/blob/main/CHANGELOG.md
+[DOCUMENTATION]: https://github.com/kodladev/parser/tree/main/docs
+[BENCHMARK]: https://github.com/kodladev/parser/tree/main/bench

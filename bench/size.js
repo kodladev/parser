@@ -14,9 +14,12 @@ const root = new URL('..', import.meta.url).pathname;
 
 /** What is measured: a label and the import an application would write. */
 const entries = [
-  ['tagu: parse', `export { htmlToAst } from './src/index.js'`],
-  ['tagu: parse, write, visit', `export { htmlToAst, astToHtml, visit } from './src/index.js'`],
-  ['tagu: everything', `export * from './src/index.js'`],
+  ['@kodla/parser: parse', `export { htmlToAst } from './src/index.js'`],
+  [
+    '@kodla/parser: parse, write, visit',
+    `export { htmlToAst, astToHtml, visit } from './src/index.js'`,
+  ],
+  ['@kodla/parser: everything', `export * from './src/index.js'`],
   ['ultrahtml: parse', `export { parse } from 'ultrahtml'`],
   [
     'himalaya: parse, write',

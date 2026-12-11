@@ -8,9 +8,9 @@
 
   Parsers reach that result in different ways. Some do all of it while parsing. Some put work
   off until a value is read, so every value is read here. Some never decode entities, so their
-  tree is decoded here with the same function tagu uses. What each one needs is noted next to it.
+  tree is decoded here with the same function @kodla/parser uses. What each one needs is noted next to it.
 
-  The job is the same; the parsers are not. tagu knows about 85 entity names where the others
+  The job is the same; the parsers are not. @kodla/parser knows about 85 entity names where the others
   know them all, and keeps names as written. @lukeed/html always records source offsets, most of
   the others link each node to its parent, and parse5 applies every recovery rule of the
   specification. Read small differences as a tie.
@@ -96,7 +96,7 @@ function decodeUltrahtml(node) {
 /** Source to a tree with everything read and decoded. */
 export const parsers = {
   // Parses everything; decoding is asked for.
-  tagu: html => htmlToAst(html, decode),
+  '@kodla/parser': html => htmlToAst(html, decode),
   // Parses attributes and text when they are read: all of them are read.
   '@lukeed/html': html => readLukeed(lukeed.parse(html)),
   '@lukeed/html/mutable': html => readLukeed(mutable.parse(html)),
@@ -127,7 +127,7 @@ export function finish(text) {
 /** Source to tree and back to source, each the way its own documentation shows. */
 export const writers = {
   // Written from the tree, the way the source was.
-  tagu: html => astToHtml(htmlToAst(html)),
+  '@kodla/parser': html => astToHtml(htmlToAst(html)),
   // The source is copied back; nothing is written again.
   '@lukeed/html': html => lukeed.stringify(lukeed.parse(html)),
   // Untouched parts are copied from the source.

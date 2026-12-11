@@ -82,7 +82,7 @@ describe('entities option', () => {
 
   it('should say so when it is not given a function', () => {
     expect(() => htmlToAst('<p>a</p>', { transform: { entities: true } })).toThrow(
-      'tagu: transform.entities takes a function, such as decodeEntities'
+      'parser: transform.entities takes a function, such as decodeEntities'
     );
   });
 

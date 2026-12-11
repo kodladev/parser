@@ -171,7 +171,7 @@ export function htmlToAst(program, options = {}) {
   const entities = options.transform.entities;
   if (entities) {
     if (typeof entities !== 'function') {
-      throw new TypeError('tagu: transform.entities takes a function, such as decodeEntities');
+      throw new TypeError('parser: transform.entities takes a function, such as decodeEntities');
     }
     decodeTree(ast, entities, options.set.special);
   }

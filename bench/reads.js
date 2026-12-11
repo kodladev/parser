@@ -20,7 +20,7 @@ import { htmlToAst } from '../src/index.js';
  * children, text.
  */
 const views = {
-  tagu: {
+  '@kodla/parser': {
     parse: html => htmlToAst(html),
     element: node => node.type === 'Element',
     name: node => node.name,
