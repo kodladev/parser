@@ -1,6 +1,6 @@
 {
   "name": "@kodla/parser",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A small HTML parser that understands template syntax",
   "keywords": [
     "html",
@@ -10,11 +10,11 @@
     "tiny"
   ],
   "bugs": {
-    "url": "https://github.com/kodladev/tagu/issues"
+    "url": "https://github.com/kodladev/parser/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kodladev/tagu.git"
+    "url": "git+https://github.com/kodladev/parser.git"
   },
   "license": "MIT",
   "author": {
@@ -53,7 +53,7 @@
     "test": "vitest"
   },
   "dependencies": {
-    "@kodla/utils": "^0.4.0"
+    "@kodla/utils": "^0.5.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
