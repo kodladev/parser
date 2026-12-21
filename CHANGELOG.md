@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-21
+
+### Changed
+
+- Its helper library is `@kodla/utils` 0.6
+
 ## [0.3.0] - 2026-12-11
 
 ### Changed
@@ -36,6 +42,7 @@ All notable changes to this project will be documented in this file.
 - `decodeEntities` and `encodeEntities`, kept out of the parser so the entity table is only bundled when used
 - A `bench` folder that measures speed, memory, size and correctness next to other parsers
 
+[0.3.1]: https://github.com/kodladev/parser/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/kodladev/parser/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/kodladev/parser/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/kodladev/parser/releases/tag/v0.1.0
